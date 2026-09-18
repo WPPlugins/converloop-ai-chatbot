@@ -1,0 +1,54 @@
+# Changelog
+
+## 1.0.8
+
+- Added separate optional WhatsApp order-update and marketing consent controls.
+- Supported WooCommerce classic and block checkout consent fields.
+- Kept chatbot installation independent from commerce consent collection.
+
+## 1.0.7
+
+- Replaced the hero icon/text lockup with the full Converloop white logo.
+- Made plugin author and website metadata links open safely in a new tab.
+
+## 1.0.6
+
+- Kept WordPress admin notices outside the Converloop hero.
+- Updated the settings header with the Converloop logo and primary brand color.
+- Replaced legacy internal branding with Converloop identifiers.
+
+## 1.0.5
+
+- Rebrand the plugin and production service from Nexaflow to Converloop AI.
+
+## 1.0.4
+
+- Hard-code the production host and remove the URL field from plugin settings.
+
+## 1.0.3
+
+- Use a secure Widget ID for storefront installation.
+
+## 1.0.2
+
+- Replace the native enable checkbox with an accessible toggle switch.
+
+## 1.0.1
+
+- Redesign the settings page with a responsive branded interface.
+- Add a direct Settings action on the WordPress Plugins page.
+
+## 1.0.0
+
+- Add a configurable WooCommerce chatbot embed.
+- Declare WooCommerce HPOS compatibility.
+- Remove plugin settings on uninstall.
+# 1.0.11
+
+- Generate the external embed tag with the WordPress script API.
+- Explicitly verify the WooCommerce checkout nonce before processing consent fields.
+
+# 1.0.10
+
+- Document the Converloop hosted external service, transmitted data, and applicable Terms and Privacy Policy.
+- Package the plugin using the approved `converloop-ai-chatbot` slug.
