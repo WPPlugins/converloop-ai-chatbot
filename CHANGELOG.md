@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.12
+
+- Moved settings to a dedicated Converloop AI admin menu for both Multipurpose and WooCommerce chatbots.
+- Added clearer Widget ID guidance and links to open the Converloop dashboard or start a free trial.
+
 ## 1.0.8
 
 - Added separate optional WhatsApp order-update and marketing consent controls.

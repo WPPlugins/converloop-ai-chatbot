@@ -3,7 +3,7 @@
  * Plugin Name: Converloop AI Chatbot
  * Plugin URI: https://converloop.com/product/multipurpose-ai-chatbot
  * Description: Adds Converloop AI chatbots to WordPress, with optional WooCommerce features.
- * Version: 1.0.11
+ * Version: 1.0.12
  * Author: Converloop AI
  * Author URI: https://converloop.com
  * Developer: Converloop AI
@@ -49,14 +49,15 @@ final class Converloop_AI_WooCommerce_Chatbot
 
     public static function admin_menu(): void
     {
-        $callback = [self::class, 'settings_page'];
-
-        if (class_exists('WooCommerce')) {
-            add_submenu_page('woocommerce', __('Converloop AI Chatbot', 'converloop-ai-chatbot'), __('Converloop AI Chatbot', 'converloop-ai-chatbot'), 'manage_woocommerce', 'converloop-ai-chatbot', $callback);
-            return;
-        }
-
-        add_options_page(__('Converloop AI Chatbot', 'converloop-ai-chatbot'), __('Converloop AI Chatbot', 'converloop-ai-chatbot'), 'manage_options', 'converloop-ai-chatbot', $callback);
+        add_menu_page(
+            __('Converloop AI Chatbot', 'converloop-ai-chatbot'),
+            __('Converloop AI', 'converloop-ai-chatbot'),
+            class_exists('WooCommerce') ? 'manage_woocommerce' : 'manage_options',
+            'converloop-ai-chatbot',
+            [self::class, 'settings_page'],
+            'dashicons-format-chat',
+            58
+        );
     }
 
     public static function register_settings(): void
@@ -86,9 +87,9 @@ final class Converloop_AI_WooCommerce_Chatbot
 
     public static function admin_assets(string $hook): void
     {
-        if (!in_array($hook, ['woocommerce_page_converloop-ai-chatbot', 'settings_page_converloop-ai-chatbot'], true)) return;
+        if ($hook !== 'toplevel_page_converloop-ai-chatbot') return;
 
-        wp_register_style('converloop-woocommerce-admin', false, [], '1.0.11');
+        wp_register_style('converloop-woocommerce-admin', false, [], '1.0.12');
         wp_enqueue_style('converloop-woocommerce-admin');
         wp_add_inline_style('converloop-woocommerce-admin', '
             .converloop-admin{max-width:1040px;margin:28px 20px 0 0;color:#172033}
@@ -122,6 +123,7 @@ final class Converloop_AI_WooCommerce_Chatbot
             .converloop-status.off{background:#fff7ed;color:#9a3412}.converloop-dot{width:9px;height:9px;border-radius:50%;background:#22c55e}.converloop-status.off .converloop-dot{background:#f97316}
             .converloop-steps{margin:18px 0 0;padding:0;list-style:none;counter-reset:converloop-step}.converloop-steps li{position:relative;padding:0 0 20px 36px;color:#475569;line-height:1.5}.converloop-steps li:before{counter-increment:converloop-step;content:counter(converloop-step);position:absolute;left:0;top:-2px;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#dff8ef;color:#087c5a;font-weight:700;font-size:12px}
             .converloop-note{margin-top:18px;padding:14px;border-radius:10px;background:#f8fafc;color:#475569;font-size:12px;line-height:1.55}
+            .converloop-account{margin-top:20px;padding-top:20px;border-top:1px solid #e2e8f0}.converloop-account p{color:#64748b;font-size:12px;line-height:1.55;margin:6px 0 12px}.converloop-account-actions{display:flex;flex-wrap:wrap;gap:8px}.converloop-account-actions .button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;border-radius:8px}.converloop-account-actions .button-primary{background:#10b77f;border-color:#10b77f}.converloop-account-actions .button-primary:hover{background:#0d9669;border-color:#0d9669}
             @media(max-width:782px){.converloop-admin{margin-right:10px}.converloop-hero{padding:26px}.converloop-grid{grid-template-columns:1fr}.converloop-card{padding:20px}}
         ');
     }
@@ -183,7 +185,7 @@ final class Converloop_AI_WooCommerce_Chatbot
                         <?php settings_fields('converloop_ai_woocommerce'); ?>
                         <div class="converloop-toggle"><div><strong><?php esc_html_e('Enable chatbot', 'converloop-ai-chatbot'); ?></strong><span><?php esc_html_e('Display the widget on your public storefront.', 'converloop-ai-chatbot'); ?></span></div><label class="converloop-switch"><input type="checkbox" name="<?php echo esc_attr(self::OPTION); ?>[enabled]" value="1" <?php checked($settings['enabled'], 1); ?> aria-label="<?php esc_attr_e('Enable chatbot', 'converloop-ai-chatbot'); ?>"><span class="converloop-switch-track" aria-hidden="true"></span></label></div>
                         <div class="converloop-field"><label for="converloop-chatbot-type"><?php esc_html_e('Chatbot type', 'converloop-ai-chatbot'); ?></label><select id="converloop-chatbot-type" name="<?php echo esc_attr(self::OPTION); ?>[chatbot_type]"><option value="multipurpose" <?php selected($settings['chatbot_type'], 'multipurpose'); ?>><?php esc_html_e('Multipurpose AI', 'converloop-ai-chatbot'); ?></option><option value="woocommerce" <?php selected($settings['chatbot_type'], 'woocommerce'); ?>><?php esc_html_e('WooCommerce AI', 'converloop-ai-chatbot'); ?></option></select></div>
-                        <div class="converloop-field"><label for="converloop-widget"><?php esc_html_e('Widget ID', 'converloop-ai-chatbot'); ?></label><input id="converloop-widget" type="text" name="<?php echo esc_attr(self::OPTION); ?>[widget_id]" value="<?php echo esc_attr($settings['widget_id']); ?>" placeholder="wgt_xxxxxxxxxxxxxxxxxxxxxxxx"><span class="converloop-help"><?php esc_html_e('Required only when this plugin also installs the chatbot.', 'converloop-ai-chatbot'); ?></span></div>
+                        <div class="converloop-field"><label for="converloop-widget"><?php esc_html_e('Widget ID', 'converloop-ai-chatbot'); ?></label><input id="converloop-widget" type="text" name="<?php echo esc_attr(self::OPTION); ?>[widget_id]" value="<?php echo esc_attr($settings['widget_id']); ?>" placeholder="wgt_xxxxxxxxxxxxxxxxxxxxxxxx"><span class="converloop-help"><?php esc_html_e('In Converloop, open the subscription and select Install on your website, then Copy Widget ID.', 'converloop-ai-chatbot'); ?></span></div>
                         <div class="converloop-field"><label for="converloop-position"><?php esc_html_e('Widget position', 'converloop-ai-chatbot'); ?></label><select id="converloop-position" name="<?php echo esc_attr(self::OPTION); ?>[position]"><?php foreach (['bottom-right', 'bottom-left'] as $position) : ?><option value="<?php echo esc_attr($position); ?>" <?php selected($settings['position'], $position); ?>><?php echo esc_html(ucwords(str_replace('-', ' ', $position))); ?></option><?php endforeach; ?></select></div>
                         <?php if (class_exists('WooCommerce')) : ?><hr style="margin:26px 0;border:0;border-top:1px solid #e2e8f0">
                         <h2><?php esc_html_e('WhatsApp checkout consent', 'converloop-ai-chatbot'); ?></h2>
@@ -198,8 +200,16 @@ final class Converloop_AI_WooCommerce_Chatbot
                 </section>
                 <aside class="converloop-card">
                     <h2><?php esc_html_e('Quick setup', 'converloop-ai-chatbot'); ?></h2>
-                    <ol class="converloop-steps"><li><?php esc_html_e('Open your chatbot subscription in Converloop AI.', 'converloop-ai-chatbot'); ?></li><li><?php esc_html_e('Copy the Widget ID from its embed code.', 'converloop-ai-chatbot'); ?></li><li><?php esc_html_e('Choose the matching chatbot type, paste the ID, enable the chatbot and save.', 'converloop-ai-chatbot'); ?></li></ol>
+                    <ol class="converloop-steps"><li><?php esc_html_e('Open your chatbot subscription in Converloop AI.', 'converloop-ai-chatbot'); ?></li><li><?php esc_html_e('Under Install on your website, select Copy Widget ID.', 'converloop-ai-chatbot'); ?></li><li><?php esc_html_e('Choose the matching chatbot type, paste the ID, enable the chatbot and save.', 'converloop-ai-chatbot'); ?></li></ol>
                     <div class="converloop-note"><strong><?php esc_html_e('Plugin optional', 'converloop-ai-chatbot'); ?></strong><br><?php esc_html_e('You can remove this plugin and install the same chatbot using the manual embed code.', 'converloop-ai-chatbot'); ?></div>
+                    <div class="converloop-account">
+                        <strong><?php esc_html_e('Converloop account', 'converloop-ai-chatbot'); ?></strong>
+                        <p><?php esc_html_e('Open your dashboard to copy an existing Widget ID, or start a free trial if you do not have an account.', 'converloop-ai-chatbot'); ?></p>
+                        <div class="converloop-account-actions">
+                            <a class="button button-primary" href="<?php echo esc_url(self::APP_URL . '/register?utm_source=wordpress-plugin&utm_medium=plugin&utm_campaign=wordpress-onboarding'); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Start free trial', 'converloop-ai-chatbot'); ?></a>
+                            <a class="button" href="<?php echo esc_url(self::APP_URL . '/subscriptions'); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Open dashboard', 'converloop-ai-chatbot'); ?></a>
+                        </div>
+                    </div>
                 </aside>
             </div>
         </div>
@@ -215,7 +225,7 @@ final class Converloop_AI_WooCommerce_Chatbot
         $is_multipurpose = ($settings['chatbot_type'] ?? 'woocommerce') === 'multipurpose';
         $handle = $is_multipurpose ? 'converloop-ai-chatbot' : 'converloop-woocommerce-chatbot';
         $embed_path = $is_multipurpose ? '/embed.js' : '/woocommerce-embed.js';
-        wp_enqueue_script($handle, self::APP_URL . $embed_path, [], '1.0.11', true);
+        wp_enqueue_script($handle, self::APP_URL . $embed_path, [], '1.0.12', true);
     }
 
     public static function add_script_attributes(string $tag, string $handle, string $src): string

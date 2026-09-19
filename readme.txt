@@ -4,7 +4,7 @@ Tags: chatbot, ai, support, woocommerce
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.11
+Stable tag: 1.0.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,8 +17,8 @@ This plugin installs the Converloop AI chatbot embed on any WordPress website. I
 == Installation ==
 
 1. Upload and activate the plugin.
-2. Open Settings > Converloop AI Chatbot. On WooCommerce stores, open WooCommerce > Converloop AI Chatbot.
-3. Enter the Widget ID shown in your Converloop AI subscription embed code.
+2. Open Converloop AI from the main WordPress admin menu.
+3. In your Converloop subscription, select Install on your website and copy the Widget ID into the plugin.
 4. Enable the chatbot and save.
 
 WhatsApp commerce automations are optional. In the same settings page, merchants can separately enable unchecked order-update (Utility) and offers (Marketing) consent choices. The chatbot continues to work without those choices.
@@ -39,6 +39,10 @@ Use of the Converloop service is subject to the following policies:
 * Privacy Policy: https://converloop.com/privacy
 
 == Changelog ==
+
+= 1.0.12 =
+* Move settings to a dedicated Converloop AI admin menu for both Multipurpose and WooCommerce chatbots.
+* Add clearer Widget ID guidance and links to open the Converloop dashboard or start a free trial.
 
 = 1.0.11 =
 * Generate the external embed tag with the WordPress script API.
