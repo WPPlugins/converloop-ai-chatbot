@@ -4,7 +4,7 @@ Tags: chatbot, ai, support, woocommerce
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.14
+Stable tag: 1.0.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,11 @@ Use of the Converloop service is subject to the following policies:
 * Privacy Policy: https://converloop.com/privacy
 
 == Changelog ==
+
+= 1.0.15 =
+* Show the promotion on the main WordPress Dashboard, with dismissal lasting seven days per user.
+* Keep the promotion visible in plugin settings and add the Meta Tech Provider logo to the card.
+* Tighten header spacing and refresh promotion styling and feature descriptions.
 
 = 1.0.14 =
 * Add a dismissible promotion on the plugin settings page, saved separately for each WordPress user.

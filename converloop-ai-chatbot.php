@@ -3,7 +3,7 @@
  * Plugin Name: Converloop AI Chatbot
  * Plugin URI: https://converloop.com/product/multipurpose-ai-chatbot
  * Description: Adds Converloop AI chatbots to WordPress, with optional WooCommerce features.
- * Version: 1.0.14
+ * Version: 1.0.15
  * Author: Converloop AI
  * Author URI: https://converloop.com
  * Developer: Converloop AI
@@ -31,6 +31,7 @@ final class Converloop_AI_WooCommerce_Chatbot
         add_action('admin_menu', [self::class, 'admin_menu']);
         add_action('admin_init', [self::class, 'register_settings']);
         add_action('admin_enqueue_scripts', [self::class, 'admin_assets']);
+        add_action('admin_notices', [self::class, 'dashboard_promotion']);
         add_action('wp_ajax_converloop_dismiss_promotion', [self::class, 'dismiss_promotion']);
         add_action('admin_post_converloop_dismiss_promotion', [self::class, 'dismiss_promotion']);
         add_action('wp_enqueue_scripts', [self::class, 'enqueue_chatbot']);
@@ -90,19 +91,21 @@ final class Converloop_AI_WooCommerce_Chatbot
 
     public static function admin_assets(string $hook): void
     {
-        if ($hook !== 'toplevel_page_converloop-ai-chatbot') return;
+        if (!in_array($hook, ['toplevel_page_converloop-ai-chatbot', 'index.php'], true)) return;
+        if (!current_user_can('manage_options') && !current_user_can('manage_woocommerce')) return;
 
-        wp_enqueue_script('converloop-admin-promotions', plugin_dir_url(__FILE__) . 'assets/admin-promotions.js', [], '1.0.14', true);
-        wp_register_style('converloop-woocommerce-admin', false, [], '1.0.14');
+        wp_enqueue_script('converloop-admin-promotions', plugin_dir_url(__FILE__) . 'assets/admin-promotions.js', [], '1.0.15', true);
+        wp_register_style('converloop-woocommerce-admin', false, [], '1.0.15');
         wp_enqueue_style('converloop-woocommerce-admin');
         wp_add_inline_style('converloop-woocommerce-admin', '
             .converloop-admin{max-width:1040px;margin:28px 20px 0 0;color:#172033}
             .converloop-hero{position:relative;overflow:hidden;border-radius:20px;padding:34px;background:linear-gradient(135deg,#087c5a 0%,#10b77f 58%,#26c995 100%);color:#fff;box-shadow:0 18px 42px rgba(16,183,127,.22)}
             .converloop-hero:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-70px;top:-120px;background:rgba(255,255,255,.12)}
-            .converloop-brand{position:relative;z-index:1;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
-            .converloop-meta{display:inline-flex;align-items:center;padding:10px 16px;border-radius:12px;background:#fff}
+            .converloop-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+            .converloop-brand{position:relative;z-index:1;min-width:0}
+            .converloop-meta{position:relative;z-index:1;display:inline-flex;align-items:center;flex-shrink:0;padding:10px 16px;border-radius:12px;background:#fff}
             .converloop-meta img{display:block;width:126px;height:auto}
-            .converloop-logo{display:block;width:210px;max-width:70%;height:auto}
+            .converloop-logo{display:block;width:210px;max-width:100%;height:auto;margin-bottom:16px}
             .converloop-hero h1{position:relative;z-index:1;color:#fff;font-size:30px;line-height:1.2;margin:0 0 10px;padding:0}
             .converloop-hero p{position:relative;z-index:1;max-width:650px;margin:0;color:#e6fff6;font-size:15px;line-height:1.65}
             .converloop-grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;margin-top:22px}
@@ -130,20 +133,23 @@ final class Converloop_AI_WooCommerce_Chatbot
             .converloop-steps{margin:18px 0 0;padding:0;list-style:none;counter-reset:converloop-step}.converloop-steps li{position:relative;padding:0 0 20px 36px;color:#475569;line-height:1.5}.converloop-steps li:before{counter-increment:converloop-step;content:counter(converloop-step);position:absolute;left:0;top:-2px;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#dff8ef;color:#087c5a;font-weight:700;font-size:12px}
             .converloop-note{margin-top:18px;padding:14px;border-radius:10px;background:#f8fafc;color:#475569;font-size:12px;line-height:1.55}
             .converloop-account{margin-top:20px;padding-top:20px;border-top:1px solid #e2e8f0}.converloop-account p{color:#64748b;font-size:12px;line-height:1.55;margin:6px 0 12px}.converloop-account-actions{display:flex;flex-wrap:wrap;gap:8px}.converloop-account-actions .button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;border-radius:8px}.converloop-account-actions .button-primary{background:#10b77f;border-color:#10b77f}.converloop-account-actions .button-primary:hover{background:#0d9669;border-color:#0d9669}
-            .converloop-promotion{position:relative;margin-top:22px;padding:28px;border-radius:16px;background:linear-gradient(125deg,#075c48,#087c5a 55%,#0a9b70);color:#fff}
+            .converloop-promotion{position:relative;overflow:hidden;margin-top:22px;padding:28px;border-radius:16px;background:linear-gradient(135deg,#087c5a 0%,#10b77f 58%,#26c995 100%);color:#fff;box-shadow:0 18px 42px rgba(16,183,127,.16)}
+            .converloop-promotion:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-70px;top:-120px;background:rgba(255,255,255,.12);pointer-events:none}
+            .converloop-promotion > *{position:relative;z-index:1}.converloop-promo-brand{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:20px}.converloop-promotion.is-dismissible .converloop-promo-brand{padding-right:34px}
+            .converloop-dashboard-promotion{margin:18px 20px 22px 0;max-width:1200px}
             .converloop-promotion h2{color:#fff;font-size:22px;line-height:1.3;margin:0 40px 8px 0}.converloop-promotion p{color:#e6fff6;line-height:1.6;margin:0}
-            .converloop-promo-logo{display:block;width:140px;height:auto;margin-bottom:18px}
-            .converloop-promo-dismiss{position:absolute;right:14px;top:14px;margin:0}
+            .converloop-promo-logo{display:block;width:160px;max-width:100%;height:auto}
+            .converloop-promotion .converloop-promo-dismiss{position:absolute;z-index:2;right:10px;top:10px;margin:0}
             .converloop-promo-dismiss button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
             .converloop-promo-dismiss button:hover{background:rgba(255,255,255,.24)}.converloop-promo-dismiss button:disabled{opacity:.5;cursor:wait}
             .converloop-promo-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:24px 0;padding:0;list-style:none}
             .converloop-promo-features li{min-width:0;padding-left:14px;border-left:2px solid rgba(255,255,255,.3)}
-            .converloop-promo-features a{display:inline-flex;gap:7px;align-items:center;color:#fff;font-size:15px;font-weight:600;text-decoration:none}.converloop-promo-features a:hover{text-decoration:underline}
-            .converloop-promo-features p{font-size:13px;margin-top:6px}.converloop-promo-features .converloop-partner-link{font-size:12px;font-weight:400;margin-top:6px;text-decoration:underline}
+            .converloop-promo-features a,.converloop-promo-features strong{display:inline-flex;gap:7px;align-items:center;color:#fff;font-size:15px;font-weight:600;text-decoration:none}.converloop-promo-features a:hover{text-decoration:underline}
+            .converloop-promo-features p{font-size:13px;margin-top:6px}
             .converloop-promo-cta{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:9px;background:#fff;color:#075c48;font-weight:600;text-decoration:none}.converloop-promo-cta:hover{background:#e6fff6;color:#075c48}
             .converloop-promotion a:focus-visible,.converloop-promo-dismiss button:focus-visible{outline:2px solid #fff;outline-offset:4px}
             .converloop-promotion .converloop-promo-error{margin-top:14px;color:#fff}
-            @media(max-width:782px){.converloop-promotion{padding:22px}.converloop-promo-features{grid-template-columns:1fr;gap:18px}.converloop-meta img{width:108px}}
+            @media(max-width:782px){.converloop-hero{flex-direction:column;gap:18px}.converloop-promotion{padding:22px}.converloop-promo-features{grid-template-columns:1fr;gap:18px}.converloop-meta img{width:108px}.converloop-dashboard-promotion{margin-right:10px}}
             @media(max-width:782px){.converloop-admin{margin-right:10px}.converloop-hero{padding:26px}.converloop-grid{grid-template-columns:1fr}.converloop-card{padding:20px}}
         ');
     }
@@ -194,10 +200,10 @@ final class Converloop_AI_WooCommerce_Chatbot
             <section class="converloop-hero">
                 <div class="converloop-brand">
                     <img class="converloop-logo" src="<?php echo esc_url(plugin_dir_url(__FILE__) . 'assets/converloop-white.png'); ?>" alt="<?php esc_attr_e('Converloop AI', 'converloop-ai-chatbot'); ?>">
-                    <span class="converloop-meta"><img src="<?php echo esc_url(plugin_dir_url(__FILE__) . 'assets/meta-tech-provider.png'); ?>" alt="<?php esc_attr_e('Meta Tech Provider', 'converloop-ai-chatbot'); ?>"></span>
+                    <h1><?php esc_html_e('Converloop AI Chatbot', 'converloop-ai-chatbot'); ?></h1>
+                    <p><?php esc_html_e('Add your Multipurpose or WooCommerce AI chatbot to your WordPress website.', 'converloop-ai-chatbot'); ?></p>
                 </div>
-                <h1><?php esc_html_e('Converloop AI Chatbot', 'converloop-ai-chatbot'); ?></h1>
-                <p><?php esc_html_e('Add your Multipurpose or WooCommerce AI chatbot to your WordPress website.', 'converloop-ai-chatbot'); ?></p>
+                <span class="converloop-meta"><img src="<?php echo esc_url(plugin_dir_url(__FILE__) . 'assets/meta-tech-provider.png'); ?>" alt="<?php esc_attr_e('Meta Tech Provider', 'converloop-ai-chatbot'); ?>"></span>
             </section>
             <div class="converloop-grid">
                 <section class="converloop-card">
@@ -240,23 +246,38 @@ final class Converloop_AI_WooCommerce_Chatbot
         <?php
     }
 
-    private static function render_promotion(): void
+    public static function dashboard_promotion(): void
     {
-        if (get_user_meta(get_current_user_id(), self::PROMOTION_DISMISSED, true)) return;
+        $screen = get_current_screen();
+        if (!$screen || $screen->id !== 'dashboard' || (!current_user_can('manage_options') && !current_user_can('manage_woocommerce'))) return;
+        $dismissed_at = (int) get_user_meta(get_current_user_id(), self::PROMOTION_DISMISSED, true);
+        if ($dismissed_at > time() - 7 * DAY_IN_SECONDS) return;
+        echo '<div class="converloop-dashboard-promotion">';
+        self::render_promotion(true);
+        echo '</div>';
+    }
+
+    private static function render_promotion(bool $dismissible = false): void
+    {
         ?>
-        <section class="converloop-promotion" aria-labelledby="converloop-promo-title">
+        <section class="converloop-promotion <?php echo $dismissible ? 'is-dismissible' : ''; ?>" aria-labelledby="converloop-promo-title">
+            <?php if ($dismissible) : ?>
             <form class="converloop-promo-dismiss" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-converloop-dismiss data-ajax-url="<?php echo esc_url(admin_url('admin-ajax.php')); ?>">
                 <input type="hidden" name="action" value="converloop_dismiss_promotion">
                 <?php wp_nonce_field('converloop_dismiss_promotion'); ?>
                 <button type="submit" aria-label="<?php esc_attr_e('Dismiss Converloop promotion', 'converloop-ai-chatbot'); ?>"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>
             </form>
+            <?php endif; ?>
+            <div class="converloop-promo-brand">
             <img class="converloop-promo-logo" src="<?php echo esc_url(plugin_dir_url(__FILE__) . 'assets/converloop-white.png'); ?>" alt="<?php esc_attr_e('Converloop AI', 'converloop-ai-chatbot'); ?>">
+            <span class="converloop-meta"><img src="<?php echo esc_url(plugin_dir_url(__FILE__) . 'assets/meta-tech-provider.png'); ?>" alt="<?php esc_attr_e('Meta Tech Provider', 'converloop-ai-chatbot'); ?>"></span>
+            </div>
             <h2 id="converloop-promo-title"><?php esc_html_e('Explore more with Converloop', 'converloop-ai-chatbot'); ?></h2>
             <p><?php esc_html_e('Bring your customer conversations, leads and client workspaces together.', 'converloop-ai-chatbot'); ?></p>
             <ul class="converloop-promo-features">
-                <li><a href="<?php echo esc_url(self::APP_URL . '/product/whatsapp-ai-chatbot'); ?>" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-format-chat" aria-hidden="true"></span><?php esc_html_e('WhatsApp AI', 'converloop-ai-chatbot'); ?></a><p><?php esc_html_e('Support customers and automate conversations on WhatsApp.', 'converloop-ai-chatbot'); ?></p></li>
-                <li><a href="<?php echo esc_url(self::APP_URL . '/product/agency-lead-management'); ?>" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-email-alt" aria-hidden="true"></span><?php esc_html_e('Lead Inbox', 'converloop-ai-chatbot'); ?></a><p><?php esc_html_e('Keep captured leads organized so your team can follow up.', 'converloop-ai-chatbot'); ?></p></li>
-                <li><a href="<?php echo esc_url(self::APP_URL . '/product/agency-lead-management'); ?>" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-groups" aria-hidden="true"></span><?php esc_html_e('Agency workspace', 'converloop-ai-chatbot'); ?></a><p><?php esc_html_e('Manage customer workspaces for your agency.', 'converloop-ai-chatbot'); ?></p><a class="converloop-partner-link" href="<?php echo esc_url(self::APP_URL . '/partners'); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Explore the partner program', 'converloop-ai-chatbot'); ?></a></li>
+                <li><a href="<?php echo esc_url(self::APP_URL . '/product/whatsapp-ai-chatbot'); ?>" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-format-chat" aria-hidden="true"></span><?php esc_html_e('WhatsApp AI', 'converloop-ai-chatbot'); ?></a><p><?php esc_html_e('Run campaigns, automate replies, build flows and connect custom integrations.', 'converloop-ai-chatbot'); ?></p></li>
+                <li><strong><span class="dashicons dashicons-email-alt" aria-hidden="true"></span><?php esc_html_e('Lead Inbox', 'converloop-ai-chatbot'); ?></strong><p><?php esc_html_e('Keep captured leads organized so your team can follow up.', 'converloop-ai-chatbot'); ?></p></li>
+                <li><a href="<?php echo esc_url(self::APP_URL . '/product/agency-lead-management'); ?>" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-groups" aria-hidden="true"></span><?php esc_html_e('Agency workspace', 'converloop-ai-chatbot'); ?></a><p><?php esc_html_e('Manage customer workspaces for your agency.', 'converloop-ai-chatbot'); ?></p></li>
             </ul>
             <a class="converloop-promo-cta" href="<?php echo esc_url(self::APP_URL . '/?utm_source=wordpress-plugin&utm_medium=plugin&utm_campaign=explore-converloop'); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Explore Converloop', 'converloop-ai-chatbot'); ?><span class="dashicons dashicons-external" aria-hidden="true"></span></a>
             <p class="converloop-promo-error" role="alert" hidden><?php esc_html_e('Could not dismiss this card. Please try again.', 'converloop-ai-chatbot'); ?></p>
@@ -276,14 +297,15 @@ final class Converloop_AI_WooCommerce_Chatbot
             check_admin_referer('converloop_dismiss_promotion');
         }
 
-        update_user_meta(get_current_user_id(), self::PROMOTION_DISMISSED, 1);
-        if (!get_user_meta(get_current_user_id(), self::PROMOTION_DISMISSED, true)) {
+        $dismissed_at = time();
+        update_user_meta(get_current_user_id(), self::PROMOTION_DISMISSED, $dismissed_at);
+        if ((int) get_user_meta(get_current_user_id(), self::PROMOTION_DISMISSED, true) !== $dismissed_at) {
             if (wp_doing_ajax()) wp_send_json_error(null, 500);
             wp_die(esc_html__('Could not dismiss this card. Please try again.', 'converloop-ai-chatbot'), '', ['response' => 500]);
         }
 
         if (wp_doing_ajax()) wp_send_json_success();
-        wp_safe_redirect(admin_url('admin.php?page=converloop-ai-chatbot'));
+        wp_safe_redirect(admin_url('index.php'));
         exit;
     }
 

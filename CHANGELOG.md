@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.15
+
+- Added the promotion to the main WordPress Dashboard with a seven-day dismissal per user.
+- Kept the settings promotion always visible and added the Meta Tech Provider logo to both promotions.
+- Matched the promotion background to the settings header and tightened header spacing.
+- Updated WhatsApp feature copy and removed the Lead Inbox and partner program links.
+
 ## 1.0.14
 
 - Added a responsive promotion for WhatsApp AI, Lead Inbox and agency workspaces on the plugin settings page.
