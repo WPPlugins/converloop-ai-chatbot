@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.16
+
+- Updated the settings heading to AI Built for Every Business with a width-limited product description.
+- Compacted promotion branding, heading and call to action into one responsive row above the features.
+
 ## 1.0.15
 
 - Added the promotion to the main WordPress Dashboard with a seven-day dismissal per user.

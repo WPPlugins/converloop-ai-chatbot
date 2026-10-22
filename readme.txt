@@ -4,7 +4,7 @@ Tags: chatbot, ai, support, woocommerce
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.15
+Stable tag: 1.0.16
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,10 @@ Use of the Converloop service is subject to the following policies:
 * Privacy Policy: https://converloop.com/privacy
 
 == Changelog ==
+
+= 1.0.16 =
+* Introduce the full product range in the settings header with a readable description width.
+* Compact the promotion layout with smaller branding and an inline call to action.
 
 = 1.0.15 =
 * Show the promotion on the main WordPress Dashboard, with dismissal lasting seven days per user.
