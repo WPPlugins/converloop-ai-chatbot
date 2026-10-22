@@ -1,10 +1,10 @@
 === Converloop AI Chatbot ===
-Contributors: imashraf
+Contributors: converloop
 Tags: chatbot, ai, support, woocommerce
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.12
+Stable tag: 1.0.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,9 @@ Use of the Converloop service is subject to the following policies:
 * Privacy Policy: https://converloop.com/privacy
 
 == Changelog ==
+
+= 1.0.13 =
+* Update the WordPress.org contributor listing to the Converloop brand account.
 
 = 1.0.12 =
 * Move settings to a dedicated Converloop AI admin menu for both Multipurpose and WooCommerce chatbots.

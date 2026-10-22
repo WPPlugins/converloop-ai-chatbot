@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.13
+
+- Updated the WordPress.org contributor listing to the Converloop brand account.
+
 ## 1.0.12
 
 - Moved settings to a dedicated Converloop AI admin menu for both Multipurpose and WooCommerce chatbots.
