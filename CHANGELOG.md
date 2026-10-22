@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.14
+
+- Added a responsive promotion for WhatsApp AI, Lead Inbox and agency workspaces on the plugin settings page.
+- Saved promotion dismissal per WordPress user, with nonce and capability checks.
+- Added the Meta Tech Provider logo to the settings header.
+
 ## 1.0.13
 
 - Updated the WordPress.org contributor listing to the Converloop brand account.
