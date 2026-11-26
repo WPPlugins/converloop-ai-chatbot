@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.19
+
+- Clear WordPress dashboard header floats before the promotion to prevent a narrow mobile banner.
+- Keep the promotion branding within the available width on small screens.
+
+## 1.0.18
+
+- Pass the filtered WooCommerce currency to the embed loader without sending visitor cookies, cart contents or prices.
+- Add `converloop_storefront_pricing_context` for currency integrations. Converloop verifies amounts independently against the store API.
+
+## 1.0.17
+
+- Added a WhatsApp subscription setup link for connecting WooCommerce order automation without enabling a website chatbot.
+- Kept checkout consent controls optional and independent from the store connection.
+
 ## 1.0.16
 
 - Updated the settings heading to AI Built for Every Business with a width-limited product description.

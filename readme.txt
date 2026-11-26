@@ -4,7 +4,7 @@ Tags: chatbot, ai, support, woocommerce
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.16
+Stable tag: 1.0.19
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,17 @@ Use of the Converloop service is subject to the following policies:
 * Privacy Policy: https://converloop.com/privacy
 
 == Changelog ==
+
+= 1.0.19 =
+* Keep the dashboard promotion below WordPress Screen Options and Help controls so it uses the available mobile width.
+* Allow promotion branding to shrink within narrow screens without clipping.
+
+= 1.0.18 =
+* Pass the current WooCommerce currency as a storefront hint, with a filter for converter integrations. Prices are verified by Converloop against the store API.
+
+= 1.0.17 =
+* Add WhatsApp-only WooCommerce setup using a WhatsApp subscription ID, without enabling the website chatbot.
+* Keep checkout consent collection optional and separate from store authorisation.
 
 = 1.0.16 =
 * Introduce the full product range in the settings header with a readable description width.

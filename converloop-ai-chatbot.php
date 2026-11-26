@@ -3,7 +3,7 @@
  * Plugin Name: Converloop AI Chatbot
  * Plugin URI: https://converloop.com/product/multipurpose-ai-chatbot
  * Description: Adds Converloop AI chatbots to WordPress, with optional WooCommerce features.
- * Version: 1.0.16
+ * Version: 1.0.19
  * Author: Converloop AI
  * Author URI: https://converloop.com
  * Developer: Converloop AI
@@ -94,8 +94,8 @@ final class Converloop_AI_WooCommerce_Chatbot
         if (!in_array($hook, ['toplevel_page_converloop-ai-chatbot', 'index.php'], true)) return;
         if (!current_user_can('manage_options') && !current_user_can('manage_woocommerce')) return;
 
-        wp_enqueue_script('converloop-admin-promotions', plugin_dir_url(__FILE__) . 'assets/admin-promotions.js', [], '1.0.16', true);
-        wp_register_style('converloop-woocommerce-admin', false, [], '1.0.16');
+        wp_enqueue_script('converloop-admin-promotions', plugin_dir_url(__FILE__) . 'assets/admin-promotions.js', [], '1.0.19', true);
+        wp_register_style('converloop-woocommerce-admin', false, [], '1.0.19');
         wp_enqueue_style('converloop-woocommerce-admin');
         wp_add_inline_style('converloop-woocommerce-admin', '
             .converloop-admin{max-width:1040px;margin:28px 20px 0 0;color:#172033}
@@ -133,16 +133,16 @@ final class Converloop_AI_WooCommerce_Chatbot
             .converloop-steps{margin:18px 0 0;padding:0;list-style:none;counter-reset:converloop-step}.converloop-steps li{position:relative;padding:0 0 20px 36px;color:#475569;line-height:1.5}.converloop-steps li:before{counter-increment:converloop-step;content:counter(converloop-step);position:absolute;left:0;top:-2px;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#dff8ef;color:#087c5a;font-weight:700;font-size:12px}
             .converloop-note{margin-top:18px;padding:14px;border-radius:10px;background:#f8fafc;color:#475569;font-size:12px;line-height:1.55}
             .converloop-account{margin-top:20px;padding-top:20px;border-top:1px solid #e2e8f0}.converloop-account p{color:#64748b;font-size:12px;line-height:1.55;margin:6px 0 12px}.converloop-account-actions{display:flex;flex-wrap:wrap;gap:8px}.converloop-account-actions .button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;border-radius:8px}.converloop-account-actions .button-primary{background:#10b77f;border-color:#10b77f}.converloop-account-actions .button-primary:hover{background:#0d9669;border-color:#0d9669}
-            .converloop-promotion{position:relative;overflow:hidden;margin-top:22px;padding:24px;border-radius:16px;background:linear-gradient(135deg,#087c5a 0%,#10b77f 58%,#26c995 100%);color:#fff;box-shadow:0 18px 42px rgba(16,183,127,.16)}
+            .converloop-promotion{box-sizing:border-box;position:relative;overflow:hidden;margin-top:22px;padding:24px;border-radius:16px;background:linear-gradient(135deg,#087c5a 0%,#10b77f 58%,#26c995 100%);color:#fff;box-shadow:0 18px 42px rgba(16,183,127,.16)}
             .converloop-promotion:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-70px;top:-120px;background:rgba(255,255,255,.12);pointer-events:none}
             .converloop-promotion > *{position:relative;z-index:1}
             .converloop-promo-top{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.converloop-promotion.is-dismissible .converloop-promo-top{padding-right:30px}
-            .converloop-promo-brand{display:flex;align-items:center;gap:14px;flex:0 0 auto}
+            .converloop-promo-brand{display:flex;align-items:center;gap:14px;flex:0 1 auto;min-width:0;max-width:100%}
             .converloop-promo-copy{flex:1 1 240px;min-width:0}.converloop-promo-copy p{max-width:54ch;font-size:13px}
             .converloop-promo-brand .converloop-meta{padding:7px 10px;border-radius:9px}.converloop-promo-brand .converloop-meta img{width:82px}
-            .converloop-dashboard-promotion{margin:18px 20px 22px 0;max-width:1200px}
+            .converloop-dashboard-promotion{clear:both;box-sizing:border-box;margin:18px 20px 22px 0;max-width:1200px}
             .converloop-promotion h2{color:#fff;font-size:20px;line-height:1.3;margin:0 0 5px}.converloop-promotion p{color:#e6fff6;line-height:1.6;margin:0}
-            .converloop-promo-logo{display:block;width:130px;max-width:100%;height:auto}
+            .converloop-promo-logo{display:block;width:130px;min-width:0;max-width:100%;height:auto;object-fit:contain}
             .converloop-promotion .converloop-promo-dismiss{position:absolute;z-index:2;right:10px;top:10px;margin:0}
             .converloop-promo-dismiss button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
             .converloop-promo-dismiss button:hover{background:rgba(255,255,255,.24)}.converloop-promo-dismiss button:disabled{opacity:.5;cursor:wait}
@@ -170,6 +170,7 @@ final class Converloop_AI_WooCommerce_Chatbot
             'widget_id' => sanitize_text_field($input['widget_id'] ?? ''),
             'tenant_id' => absint($input['tenant_id'] ?? 0),
             'subscription_id' => absint($input['subscription_id'] ?? 0),
+            'whatsapp_subscription_id' => absint($input['whatsapp_subscription_id'] ?? 0),
             'chatbot_type' => in_array($chatbot_type, ['multipurpose', 'woocommerce'], true) ? $chatbot_type : 'woocommerce',
             'position' => in_array($position, $positions, true) ? $position : 'bottom-right',
             'checkout_consent_enabled' => empty($input['checkout_consent_enabled']) ? 0 : 1,
@@ -187,6 +188,7 @@ final class Converloop_AI_WooCommerce_Chatbot
             'widget_id' => '',
             'tenant_id' => '',
             'subscription_id' => '',
+            'whatsapp_subscription_id' => '',
             'chatbot_type' => 'woocommerce',
             'position' => 'bottom-right',
             'checkout_consent_enabled' => 0,
@@ -221,6 +223,12 @@ final class Converloop_AI_WooCommerce_Chatbot
                         <div class="converloop-field"><label for="converloop-widget"><?php esc_html_e('Widget ID', 'converloop-ai-chatbot'); ?></label><input id="converloop-widget" type="text" name="<?php echo esc_attr(self::OPTION); ?>[widget_id]" value="<?php echo esc_attr($settings['widget_id']); ?>" placeholder="wgt_xxxxxxxxxxxxxxxxxxxxxxxx"><span class="converloop-help"><?php esc_html_e('In Converloop, open the subscription and select Install on your website, then Copy Widget ID.', 'converloop-ai-chatbot'); ?></span></div>
                         <div class="converloop-field"><label for="converloop-position"><?php esc_html_e('Widget position', 'converloop-ai-chatbot'); ?></label><select id="converloop-position" name="<?php echo esc_attr(self::OPTION); ?>[position]"><?php foreach (['bottom-right', 'bottom-left'] as $position) : ?><option value="<?php echo esc_attr($position); ?>" <?php selected($settings['position'], $position); ?>><?php echo esc_html(ucwords(str_replace('-', ' ', $position))); ?></option><?php endforeach; ?></select></div>
                         <?php if (class_exists('WooCommerce')) : ?><hr style="margin:26px 0;border:0;border-top:1px solid #e2e8f0">
+                        <h2><?php esc_html_e('WhatsApp store connection', 'converloop-ai-chatbot'); ?></h2>
+                        <p class="converloop-muted"><?php esc_html_e('Connect this store to an active Converloop WhatsApp subscription for order automation. A website chatbot is optional. Save the subscription ID, then open setup to approve WooCommerce access.', 'converloop-ai-chatbot'); ?></p>
+                        <div class="converloop-field"><label for="converloop-whatsapp-subscription"><?php esc_html_e('WhatsApp subscription ID', 'converloop-ai-chatbot'); ?></label><input id="converloop-whatsapp-subscription" type="number" min="1" name="<?php echo esc_attr(self::OPTION); ?>[whatsapp_subscription_id]" value="<?php echo esc_attr($settings['whatsapp_subscription_id']); ?>" placeholder="229"></div>
+                        <?php if (!empty($settings['whatsapp_subscription_id'])) : ?>
+                        <p><a class="button" href="<?php echo esc_url(add_query_arg(['section' => 'settings', 'woo_store_url' => home_url()], self::APP_URL . '/subscriptions/' . absint($settings['whatsapp_subscription_id']) . '/whatsapp-workspace')); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Open WhatsApp store setup', 'converloop-ai-chatbot'); ?></a></p>
+                        <?php endif; ?>
                         <h2><?php esc_html_e('WhatsApp checkout consent', 'converloop-ai-chatbot'); ?></h2>
                         <p class="converloop-muted"><?php esc_html_e('Optional. Enable these store-branded choices only when WooCommerce order events should send WhatsApp automations. They do not affect the chatbot.', 'converloop-ai-chatbot'); ?></p>
                         <div class="converloop-toggle"><div><strong><?php esc_html_e('Order and service updates', 'converloop-ai-chatbot'); ?></strong><span><?php esc_html_e('Records Utility consent when the customer checks the box.', 'converloop-ai-chatbot'); ?></span></div><label class="converloop-switch"><input type="checkbox" name="<?php echo esc_attr(self::OPTION); ?>[checkout_consent_enabled]" value="1" <?php checked($settings['checkout_consent_enabled'], 1); ?>><span class="converloop-switch-track" aria-hidden="true"></span></label></div>
@@ -341,6 +349,17 @@ final class Converloop_AI_WooCommerce_Chatbot
             'data-position' => $position,
             'async' => true,
         ];
+        // WooCommerce exposes a filtered currency, but third-party converters may use their own state.
+        // Plugins can supply the current currency via this filter; monetary values never cross here.
+        $pricing = apply_filters('converloop_storefront_pricing_context', [
+            'currency' => function_exists('get_woocommerce_currency') ? get_woocommerce_currency() : '',
+        ]);
+        if (is_array($pricing)) {
+            foreach (['country' => 2, 'currency' => 3] as $key => $length) {
+                $value = strtoupper(trim((string) ($pricing[$key] ?? '')));
+                if (preg_match('/^[A-Z]{'.$length.'}$/D', $value)) $attributes['data-'.$key] = $value;
+            }
+        }
         if (!empty($settings['widget_id'])) {
             $attributes['data-widget'] = $settings['widget_id'];
         } else {
