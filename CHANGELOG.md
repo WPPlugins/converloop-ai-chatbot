@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.21
+
+- Remove the new mandatory include dependency from activation; register base pricing from the plugin entry file.
+- Add initial-load regression coverage.
+
 ## 1.0.20
 
 - Expose published base catalog pricing through WooCommerce-authenticated read access.

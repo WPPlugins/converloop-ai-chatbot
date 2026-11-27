@@ -4,7 +4,7 @@ Tags: chatbot, ai, support, woocommerce
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.20
+Stable tag: 1.0.21
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,9 @@ Use of the Converloop service is subject to the following policies:
 * Privacy Policy: https://converloop.com/privacy
 
 == Changelog ==
+
+= 1.0.21 =
+* Keep authenticated base pricing in the plugin entry file so incomplete updates cannot omit a required PHP module.
 
 = 1.0.20 =
 * Add authenticated base-catalog pricing for integrations when currency switchers alter storefront prices or hide currency settings.

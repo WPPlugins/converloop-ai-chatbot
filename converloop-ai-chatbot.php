@@ -3,7 +3,7 @@
  * Plugin Name: Converloop AI Chatbot
  * Plugin URI: https://converloop.com/product/multipurpose-ai-chatbot
  * Description: Adds Converloop AI chatbots to WordPress, with optional WooCommerce features.
- * Version: 1.0.20
+ * Version: 1.0.21
  * Author: Converloop AI
  * Author URI: https://converloop.com
  * Developer: Converloop AI
@@ -18,7 +18,6 @@
  */
 
 defined('ABSPATH') || exit;
-require_once __DIR__ . '/includes/base-pricing.php';
 
 final class Converloop_AI_WooCommerce_Chatbot
 {
@@ -28,6 +27,7 @@ final class Converloop_AI_WooCommerce_Chatbot
 
     public static function boot(): void
     {
+        add_action('rest_api_init', [self::class, 'register_base_pricing']);
         add_action('before_woocommerce_init', [self::class, 'declare_compatibility']);
         add_action('admin_menu', [self::class, 'admin_menu']);
         add_action('admin_init', [self::class, 'register_settings']);
@@ -43,6 +43,51 @@ final class Converloop_AI_WooCommerce_Chatbot
         add_action('woocommerce_set_additional_field_value', [self::class, 'mirror_block_checkout_consent'], 10, 4);
         add_action('woocommerce_review_order_before_submit', [self::class, 'render_classic_checkout_consent']);
         add_action('woocommerce_checkout_create_order', [self::class, 'save_classic_checkout_consent'], 10, 2);
+    }
+
+    /** Authenticated base pricing stays in the entry file to avoid incomplete-update activation errors. */
+    public static function register_base_pricing(): void
+    {
+        if (!function_exists('wc_get_product')) return;
+        // The wc namespace uses WooCommerce's existing consumer-key authentication
+        // and read/write key permissions; no new shared secret or public endpoint.
+        register_rest_route('wc/v3', '/converloop/base-prices', [
+            'methods' => 'GET',
+            'permission_callback' => static function () {
+                return function_exists('wc_rest_check_post_permissions') && wc_rest_check_post_permissions('product', 'read');
+            },
+            'args' => ['include' => ['required' => true, 'type' => 'string', 'validate_callback' => static function ($value) {
+                return is_string($value) && preg_match('/^\d+(?:,\d+){0,99}$/D', $value);
+            }]],
+            'callback' => static function ($request) {
+                global $wpdb;
+                // Read the saved base option, not get_woocommerce_currency(), which
+                // currency switchers intentionally filter for the current visitor.
+                $currency = strtoupper((string) $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s LIMIT 1", 'woocommerce_currency')));
+                if (!preg_match('/^[A-Z]{3}$/D', $currency)) return new WP_Error('converloop_currency_unavailable', 'Base currency is unavailable.', ['status' => 422]);
+                $products = [];
+                foreach (array_unique(array_map('absint', explode(',', $request['include']))) as $id) {
+                    $product = wc_get_product($id);
+                    if (!$product || $product->get_status() !== 'publish') continue;
+                    if ($product->is_type('variation')) {
+                        $parent = wc_get_product($product->get_parent_id());
+                        if (!$parent || $parent->get_status() !== 'publish') continue;
+                    }
+                    // edit context bypasses frontend price conversion filters.
+                    $money = apply_filters('converloop_base_product_pricing', [
+                        'price' => $product->get_price('edit'), 'currency' => $currency,
+                        'price_range' => $product->is_type('variable') || $product->is_type('grouped'),
+                    ], $product);
+                    if (!is_array($money) || !preg_match('/^[A-Z]{3}$/D', (string) ($money['currency'] ?? ''))
+                        || !preg_match('/^\d+(?:\.\d+)?$/D', (string) ($money['price'] ?? ''))) continue;
+                    $products[] = ['id' => $id, 'price' => (string) $money['price'], 'currency' => $money['currency'],
+                        'price_range' => !empty($money['price_range'])];
+                }
+                $response = rest_ensure_response(['source' => 'converloop_base_catalog', 'products' => $products]);
+                $response->header('Cache-Control', 'no-store, private');
+                return $response;
+            },
+        ]);
     }
 
     public static function declare_compatibility(): void
