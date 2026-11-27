@@ -3,7 +3,7 @@
  * Plugin Name: Converloop AI Chatbot
  * Plugin URI: https://converloop.com/product/multipurpose-ai-chatbot
  * Description: Adds Converloop AI chatbots to WordPress, with optional WooCommerce features.
- * Version: 1.0.19
+ * Version: 1.0.20
  * Author: Converloop AI
  * Author URI: https://converloop.com
  * Developer: Converloop AI
@@ -18,6 +18,7 @@
  */
 
 defined('ABSPATH') || exit;
+require_once __DIR__ . '/includes/base-pricing.php';
 
 final class Converloop_AI_WooCommerce_Chatbot
 {

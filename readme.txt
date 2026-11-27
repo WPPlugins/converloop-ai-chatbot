@@ -4,7 +4,7 @@ Tags: chatbot, ai, support, woocommerce
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.19
+Stable tag: 1.0.20
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,10 @@ Use of the Converloop service is subject to the following policies:
 * Privacy Policy: https://converloop.com/privacy
 
 == Changelog ==
+
+= 1.0.20 =
+* Add authenticated base-catalog pricing for integrations when currency switchers alter storefront prices or hide currency settings.
+* Keep base amounts paired with their saved currency; reuse existing WooCommerce REST API read permissions.
 
 = 1.0.19 =
 * Keep the dashboard promotion below WordPress Screen Options and Help controls so it uses the available mobile width.

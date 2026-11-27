@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.20
+
+- Expose published base catalog pricing through WooCommerce-authenticated read access.
+- Read saved base currency and edit-context prices together, independently of frontend currency switchers.
+- Provide `converloop_base_product_pricing` for custom price data stores.
+
 ## 1.0.19
 
 - Clear WordPress dashboard header floats before the promotion to prevent a narrow mobile banner.
